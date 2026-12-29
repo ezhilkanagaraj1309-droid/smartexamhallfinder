@@ -7,13 +7,13 @@ services:
     healthCheckPath: /api/public/config
     envVars:
       - key: MONGODB_URI
-        sync: false
+        sync: mongodb://ezhilkumaran1309_db_user:jdYlqzgm1RYzsB3h@ac-sp76ctt-shard-00-00.7gpqpgb.mongodb.net:27017,ac-sp76ctt-shard-00-01.7gpqpgb.mongodb.net:27017,ac-sp76ctt-shard-00-02.7gpqpgb.mongodb.net:27017/?ssl=true&replicaSet=atlas-nzz8vr-shard-0&authSource=admin
       - key: MONGODB_DATABASE
         value: smart_exam_seat_finder
       - key: ADMIN_EMAIL
         value: admin@college.in
       - key: ADMIN_INITIAL_PASSWORD
-        sync: false
+        sync: Admin@123456789
       - key: COOKIE_SECURE
         value: "true"
       - key: SESSION_TIMEOUT
