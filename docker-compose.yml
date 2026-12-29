@@ -1,0 +1,45 @@
+services:
+  mongodb:
+    image: mongo:7.0
+    container_name: smart-exam-mongodb
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_DATABASE: smart_exam_seat_finder
+    volumes:
+      - smart_exam_mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: smart-exam-seat-finder
+    restart: unless-stopped
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    ports:
+      - "${SERVER_PORT:-8080}:8080"
+    environment:
+      SERVER_PORT: 8080
+      MONGODB_URI: ${MONGODB_URI:-mongodb://mongodb:27017/smart_exam_seat_finder}
+      MONGODB_DATABASE: ${MONGODB_DATABASE:-smart_exam_seat_finder}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@college.in}
+      ADMIN_INITIAL_PASSWORD: ${ADMIN_INITIAL_PASSWORD:?Set ADMIN_INITIAL_PASSWORD in .env}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      SESSION_TIMEOUT: ${SESSION_TIMEOUT:-30m}
+      MAX_UPLOAD_SIZE: ${MAX_UPLOAD_SIZE:-15MB}
+      MAX_REQUEST_SIZE: ${MAX_REQUEST_SIZE:-16MB}
+      TESSDATA_PREFIX: /usr/share/tesseract-ocr/5/tessdata
+      OCR_LANGUAGE: ${OCR_LANGUAGE:-eng}
+      RATE_LIMIT_STUDENT_PER_MINUTE: ${RATE_LIMIT_STUDENT_PER_MINUTE:-60}
+      RATE_LIMIT_LOGIN_PER_MINUTE: ${RATE_LIMIT_LOGIN_PER_MINUTE:-10}
+
+volumes:
+  smart_exam_mongo_data:

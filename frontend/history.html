@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>History | Smart Exam Seat Finder</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/images/college-logo.svg">
+  <link rel="stylesheet" href="/css/common.css?v=3">
+  <link rel="stylesheet" href="/css/dashboard.css?v=3">
+</head>
+<body>
+  <div class="admin-layout">
+    <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+    <aside id="sidebar" class="sidebar" aria-label="Admin Navigation">
+      <div class="sidebar-brand">
+        <img src="/assets/images/college-logo.svg" alt="College Logo">
+        <div class="sidebar-brand-text">
+          <span class="sidebar-brand-title">SEAT FINDER</span>
+          <span class="sidebar-brand-sub">Admin Console</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <span class="nav-section-label">Admin Portal</span>
+        <a href="/admin/upload" class="nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+          UPLOAD STUDENT EXAMINATION DATA
+        </a>
+        <a href="/admin/records" class="nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="16" y2="17"></line></svg>
+          VIEW UPLOADED RECORDS
+        </a>
+        <a href="/admin/history" class="nav-item active">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+          HISTORY
+        </a>
+
+        <span class="nav-section-label">Public Portal</span>
+        <a href="/student" class="nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          STUDENT SEAT FINDER
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button id="logout-btn" type="button" class="nav-item nav-item-logout">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+          LOGOUT
+        </button>
+      </div>
+    </aside>
+
+    <div class="admin-main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="mobile-menu-btn" type="button" class="mobile-menu-btn" aria-label="Toggle Menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+          </button>
+          <h1 class="page-heading">HISTORY</h1>
+        </div>
+        <div class="topbar-right">
+          <div class="admin-profile-chip">
+            <div id="admin-avatar" class="admin-avatar">A</div>
+            <span id="admin-email-display" class="admin-email-text">Loading...</span>
+          </div>
+        </div>
+      </header>
+
+      <main class="admin-content">
+        <section class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">PDF Upload Batches</h2>
+              <p class="panel-subtitle">Tracked in MongoDB <code>smart_exam_seat_finder.upload_history</code>. Original PDFs are stored privately and accessible only to authorized staff.</p>
+            </div>
+            <div class="action-group">
+              <a href="/admin/upload" class="btn btn-teal btn-sm">+ Upload PDF</a>
+              <button id="refresh-history-btn" type="button" class="btn btn-secondary btn-sm">Refresh</button>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table" style="min-width:1400px;">
+              <thead>
+                <tr>
+                  <th>Original PDF Filename</th>
+                  <th>Format</th>
+                  <th>Upload Date &amp; Time</th>
+                  <th>Uploaded By</th>
+                  <th>Extraction</th>
+                  <th>Extracted</th>
+                  <th>Valid</th>
+                  <th>Invalid</th>
+                  <th>Imported</th>
+                  <th>Failed</th>
+                  <th>Duplicates</th>
+                  <th>Batch Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="history-tbody">
+                <tr><td colspan="13" class="table-empty">Loading history...</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div id="history-pagination" class="pagination-bar"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- History Detail Modal -->
+  <div id="history-detail-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="history-detail-title">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h3 id="history-detail-title">Upload Batch Details &amp; Audit Log</h3>
+        <button id="history-detail-close" type="button" class="btn btn-ghost btn-icon" aria-label="Close">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="modal-body" id="history-detail-body"></div>
+      <div class="modal-footer">
+        <button id="history-detail-ok" type="button" class="btn btn-primary">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Explicit Delete Choice Modal (Delete History Only vs Delete History + Records) -->
+  <div id="history-delete-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="history-delete-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="history-delete-title">Delete History Entry</h3>
+        <button id="history-delete-close" type="button" class="btn btn-ghost btn-icon" aria-label="Close">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p id="history-delete-filename" style="font-weight:700;color:var(--navy-900);margin-bottom:0.85rem;"></p>
+        <div class="alert alert-info" style="margin-bottom:0.75rem;">
+          <span><strong>Option A — Delete History Only:</strong> Removes this history entry from the list. All imported student examination records in <code>exam_records</code> will remain safely preserved and searchable.</span>
+        </div>
+        <div class="alert alert-error">
+          <span><strong>Option B — Delete History &amp; Associated Student Records:</strong> Permanently deletes this history entry, the private stored PDF (if unreferenced), AND every student examination record belonging <strong>only</strong> to this upload batch. Unrelated batches are not affected.</span>
+        </div>
+      </div>
+      <div class="modal-footer" style="flex-wrap:wrap;">
+        <button id="history-delete-cancel" type="button" class="btn btn-secondary">Cancel</button>
+        <button id="history-delete-only-btn" type="button" class="btn btn-primary">Delete History Only</button>
+        <button id="history-delete-all-btn" type="button" class="btn btn-danger">Delete History &amp; Student Records</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script src="/js/api.js?v=3"></script>
+  <script src="/js/auth.js?v=3"></script>
+  <script src="/js/history.js?v=3"></script>
+</body>
+</html>

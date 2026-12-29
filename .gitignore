@@ -1,0 +1,39 @@
+# Build outputs
+backend/target/
+*.class
+*.jar
+*.war
+*.ear
+
+# IDE & editor files
+.idea/
+*.iml
+.vscode/
+.settings/
+.project
+.classpath
+*.swp
+*.swo
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+application-local.properties
+*.pem
+*.key
+
+# Uploaded temp files, private PDFs & logs
+uploads/
+data/
+tmp/
+logs/
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Maven wrapper / temp
+.mvn/timing.properties

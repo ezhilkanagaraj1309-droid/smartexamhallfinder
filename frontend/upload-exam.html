@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Upload Student Examination Data | Smart Exam Seat Finder</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/images/college-logo.svg">
+  <link rel="stylesheet" href="/css/common.css?v=3">
+  <link rel="stylesheet" href="/css/dashboard.css?v=3">
+</head>
+<body>
+  <div class="admin-layout">
+    <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+    <aside id="sidebar" class="sidebar" aria-label="Admin Navigation">
+      <div class="sidebar-brand">
+        <img src="/assets/images/college-logo.svg" alt="College Logo">
+        <div class="sidebar-brand-text">
+          <span class="sidebar-brand-title">SEAT FINDER</span>
+          <span class="sidebar-brand-sub">Admin Console</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <span class="nav-section-label">Admin Portal</span>
+        <a href="/admin/upload" class="nav-item active">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+          UPLOAD STUDENT EXAMINATION DATA
+        </a>
+        <a href="/admin/records" class="nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="16" y2="17"></line></svg>
+          VIEW UPLOADED RECORDS
+        </a>
+        <a href="/admin/history" class="nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+          HISTORY
+        </a>
+
+        <span class="nav-section-label">Public Portal</span>
+        <a href="/student" class="nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          STUDENT SEAT FINDER
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button id="logout-btn" type="button" class="nav-item nav-item-logout">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+          LOGOUT
+        </button>
+      </div>
+    </aside>
+
+    <div class="admin-main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="mobile-menu-btn" type="button" class="mobile-menu-btn" aria-label="Toggle Menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+          </button>
+          <h1 class="page-heading">UPLOAD STUDENT EXAMINATION DATA</h1>
+        </div>
+        <div class="topbar-right">
+          <div class="admin-profile-chip">
+            <div id="admin-avatar" class="admin-avatar">A</div>
+            <span id="admin-email-display" class="admin-email-text">Loading...</span>
+          </div>
+        </div>
+      </header>
+
+      <main class="admin-content">
+        <div id="ocr-status-banner" class="alert alert-info hidden" role="status"></div>
+        <div id="upload-alert" class="alert hidden" role="alert"></div>
+
+        <!-- Pending / Resumable Extracted Batches -->
+        <section class="panel hidden" id="pending-batches-panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Resume Pending PDF Extraction</h2>
+              <p class="panel-subtitle">Previously extracted PDFs awaiting administrator confirmation.</p>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>PDF Filename</th>
+                  <th>Pages</th>
+                  <th>Extracted</th>
+                  <th>Valid</th>
+                  <th>Invalid</th>
+                  <th>Uploaded</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="pending-batches-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Step 1: Select & Upload PDF(s) -->
+        <section class="panel" id="upload-step-panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">1. Upload Examination Seating PDF</h2>
+              <p class="panel-subtitle">Only PDF (<strong>.pdf</strong>) files are accepted. Text-based and scanned multi-page PDFs (with OCR) are processed across every page.</p>
+            </div>
+            <a href="/admin/dashboard" class="btn btn-secondary btn-sm">Dashboard</a>
+          </div>
+          <div class="panel-body">
+            <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Drop examination PDF files here or click to browse">
+              <input id="file-input" type="file" class="sr-only" accept=".pdf,application/pdf" multiple>
+              <div class="dropzone-icon" aria-hidden="true">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+              </div>
+              <h3>Drag &amp; Drop PDF file(s) here</h3>
+              <p>or click Browse Files to select one or more examination seating PDFs</p>
+              <button id="browse-files-btn" type="button" class="btn btn-primary">Browse Files</button>
+              <div class="format-pills">
+                <span class="format-pill">PDF ONLY (.pdf)</span>
+                <span class="format-pill">Multi-Page Tables (Apache PDFBox)</span>
+                <span class="format-pill">Scanned PDF Pages (Tesseract OCR)</span>
+              </div>
+            </div>
+
+            <div id="selected-file-bar" class="selected-file-bar hidden">
+              <div class="file-meta">
+                <div class="stat-icon stat-icon-blue" style="width:40px;height:40px;">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+                </div>
+                <div>
+                  <div id="selected-file-name" class="file-meta-name"></div>
+                  <div id="selected-file-size" class="file-meta-size"></div>
+                </div>
+              </div>
+              <div class="action-group">
+                <button id="clear-file-btn" type="button" class="btn btn-secondary btn-sm">Remove</button>
+                <button id="upload-preview-btn" type="button" class="btn btn-teal">
+                  <span>Upload &amp; Extract PDF</span>
+                </button>
+              </div>
+            </div>
+
+            <div id="extraction-progress" class="progress-banner hidden" role="status" aria-live="polite">
+              <div style="display:flex;align-items:center;gap:0.6rem;font-size:0.9rem;font-weight:600;color:var(--navy-900);">
+                <span class="spinner spinner-dark" aria-hidden="true"></span>
+                <span id="extraction-progress-text">Uploading PDF and extracting all pages...</span>
+              </div>
+              <div class="progress-bar-track"><div class="progress-bar-fill"></div></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Multiple-PDF Batch Switcher -->
+        <section class="panel hidden" id="multi-batch-bar-panel">
+          <div class="panel-body" style="padding:0.9rem 1.35rem;display:flex;align-items:center;flex-wrap:wrap;gap:0.6rem;">
+            <span class="selection-label">Extracted PDF Batches:</span>
+            <div id="multi-batch-buttons" class="action-group" style="flex-wrap:wrap;"></div>
+          </div>
+        </section>
+
+        <!-- Step 2: Column Mapping -->
+        <section class="panel hidden" id="mapping-panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">2. Column Mapping Verification</h2>
+              <p class="panel-subtitle" id="mapping-subtitle">Verify automatic column recognition or manually map source columns to the 14 examination record fields.</p>
+            </div>
+            <div class="action-group">
+              <button id="apply-mapping-btn" type="button" class="btn btn-primary btn-sm">Apply Mapping</button>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div id="mapping-uncertainty-alert" class="alert alert-warning hidden" style="margin-bottom:1rem;"></div>
+            <div id="mapping-grid" class="mapping-grid"></div>
+          </div>
+        </section>
+
+        <!-- Step 3: Mandatory Preview & Validation -->
+        <section class="panel hidden" id="preview-panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">3. Extracted Student Record Preview</h2>
+              <p class="panel-subtitle" id="preview-subtitle">Review, correct OCR mistakes, validate, and select records before importing into MongoDB.</p>
+            </div>
+            <div class="action-group">
+              <select id="bulk-duplicate-action" class="form-control" style="width:auto;padding:0.4rem 0.7rem;font-size:0.84rem;" aria-label="Duplicate handling strategy">
+                <option value="SKIP">Duplicates: Skip Existing</option>
+                <option value="UPDATE">Duplicates: Replace Existing</option>
+              </select>
+              <button id="revalidate-btn" type="button" class="btn btn-primary btn-sm">Re-Validate All Rows</button>
+              <button id="remove-invalid-btn" type="button" class="btn btn-danger-outline btn-sm">Remove Invalid</button>
+            </div>
+          </div>
+
+          <div class="panel-body">
+            <div id="preview-warnings" class="hidden" style="margin-bottom:1rem;display:flex;flex-direction:column;gap:0.5rem;"></div>
+
+            <!-- Live Extraction Statistics -->
+            <div class="preview-stats-bar" id="preview-stats-bar"></div>
+
+            <!-- Smart Selection & Filters -->
+            <div class="selection-toolbar">
+              <div class="selection-toolbar-row">
+                <span class="selection-label">Bulk Select:</span>
+                <button id="select-all-btn" type="button" class="btn btn-secondary btn-sm">Select All</button>
+                <button id="deselect-all-btn" type="button" class="btn btn-secondary btn-sm">Deselect All</button>
+                <button id="select-valid-btn" type="button" class="btn btn-teal btn-sm">Select All Valid</button>
+                <button id="select-warnings-btn" type="button" class="btn btn-secondary btn-sm">Select Warnings</button>
+                <button id="select-invalid-btn" type="button" class="btn btn-secondary btn-sm">Select Invalid</button>
+                <button id="select-duplicates-btn" type="button" class="btn btn-secondary btn-sm">Select Duplicates</button>
+              </div>
+
+              <div class="preview-filter-grid">
+                <div class="form-group">
+                  <label for="preview-search-input" class="form-label" style="font-size:0.78rem;">Search Records</label>
+                  <input id="preview-search-input" type="text" class="form-control" style="padding:0.42rem 0.65rem;font-size:0.84rem;" placeholder="Name, Reg No, Subject, Hall...">
+                </div>
+                <div class="form-group">
+                  <label for="preview-status-filter" class="form-label" style="font-size:0.78rem;">Validation Status</label>
+                  <select id="preview-status-filter" class="form-control" style="padding:0.42rem 0.65rem;font-size:0.84rem;">
+                    <option value="">All Statuses</option>
+                    <option value="VALID">Valid</option>
+                    <option value="WARNING">Warnings</option>
+                    <option value="DUPLICATE">Duplicates</option>
+                    <option value="INVALID">Invalid</option>
+                    <option value="SELECTED">Selected Only</option>
+                    <option value="UNSELECTED">Unselected Only</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="preview-hall-filter" class="form-label" style="font-size:0.78rem;">Hall</label>
+                  <select id="preview-hall-filter" class="form-control" style="padding:0.42rem 0.65rem;font-size:0.84rem;">
+                    <option value="">All Halls</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="preview-block-filter" class="form-label" style="font-size:0.78rem;">Block</label>
+                  <select id="preview-block-filter" class="form-control" style="padding:0.42rem 0.65rem;font-size:0.84rem;">
+                    <option value="">All Blocks</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="preview-sort-select" class="form-label" style="font-size:0.78rem;">Sort By</label>
+                  <select id="preview-sort-select" class="form-control" style="padding:0.42rem 0.65rem;font-size:0.84rem;">
+                    <option value="rowNumber">Original Order</option>
+                    <option value="registerNo">Register No</option>
+                    <option value="studentName">Student Name</option>
+                    <option value="examDate">Exam Date</option>
+                    <option value="hallNumber">Hall Number</option>
+                    <option value="seatNumber">Seat Number</option>
+                  </select>
+                </div>
+                <div class="action-group" style="padding-bottom:1px;">
+                  <button id="select-filtered-btn" type="button" class="btn btn-primary btn-sm">Select Matching</button>
+                  <button id="reset-preview-filters-btn" type="button" class="btn btn-ghost btn-sm">Reset</button>
+                </div>
+              </div>
+            </div>
+
+            <details id="raw-text-details" class="hidden" style="margin-bottom:1rem;">
+              <summary style="cursor:pointer;font-weight:600;color:var(--navy-900);font-size:0.88rem;margin-bottom:0.5rem;">View Raw Extracted PDF / OCR Text</summary>
+              <pre id="raw-text-box" class="raw-text-box"></pre>
+            </details>
+
+            <div class="table-responsive preview-table-wrap">
+              <table class="data-table" style="min-width:1760px;">
+                <thead>
+                  <tr>
+                    <th><input id="header-select-page-cb" type="checkbox" aria-label="Toggle all rows on this page"></th>
+                    <th>Student Name *</th>
+                    <th>Register No *</th>
+                    <th>Exam Name *</th>
+                    <th>Subject Name *</th>
+                    <th>Subject Code *</th>
+                    <th>Exam Date *</th>
+                    <th>Day</th>
+                    <th>Session</th>
+                    <th>Start Time</th>
+                    <th>End Time</th>
+                    <th>Hall No *</th>
+                    <th>Floor</th>
+                    <th>Block</th>
+                    <th>Seat No *</th>
+                    <th>Validation Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="preview-tbody"></tbody>
+              </table>
+            </div>
+            <div id="preview-pagination" class="pagination-bar preview-pagination-bar"></div>
+
+            <div id="import-progress" class="progress-banner hidden" role="status" aria-live="polite">
+              <div style="display:flex;align-items:center;gap:0.6rem;font-size:0.9rem;font-weight:600;color:var(--navy-900);">
+                <span class="spinner spinner-dark" aria-hidden="true"></span>
+                <span id="import-progress-text">Importing selected valid records into MongoDB...</span>
+              </div>
+              <div class="progress-bar-track"><div class="progress-bar-fill"></div></div>
+            </div>
+
+            <div class="sticky-actions-bar">
+              <div id="included-count-text" class="form-hint" style="font-size:0.9rem;font-weight:700;color:var(--navy-900);"></div>
+              <div class="action-group">
+                <button id="cancel-import-btn" type="button" class="btn btn-secondary">Cancel Upload</button>
+                <button id="confirm-import-btn" type="button" class="btn btn-teal">
+                  <span>CONFIRM IMPORT TO MONGODB</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Step 4: Result Summary -->
+        <section class="panel hidden" id="import-result-panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Import Result Summary</h2>
+              <p class="panel-subtitle" id="import-result-message"></p>
+            </div>
+            <span id="import-result-status" class="badge"></span>
+          </div>
+          <div class="panel-body">
+            <div class="preview-stats-bar" id="import-result-stats"></div>
+            <div id="import-result-errors" class="hidden" style="margin-top:1rem;"></div>
+            <div class="sticky-actions-bar">
+              <button id="upload-another-btn" type="button" class="btn btn-secondary">Upload Another PDF</button>
+              <div class="action-group">
+                <a href="/admin/records" class="btn btn-primary">View Uploaded Records</a>
+                <a href="/admin/history" class="btn btn-secondary">Open History</a>
+                <a href="/student" class="btn btn-teal">Open Student Seat Finder</a>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Confirmation Summary Modal before MongoDB Import -->
+  <div id="confirm-import-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="confirm-modal-title">Confirm Import to MongoDB</h3>
+        <button id="confirm-modal-close" type="button" class="btn btn-ghost btn-icon" aria-label="Close">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p style="margin-bottom:1rem;color:var(--text-secondary);">Only <strong>selected valid records</strong> will be saved to <code>smart_exam_seat_finder.exam_records</code>. Unselected and invalid records will not be imported.</p>
+        <div id="confirm-summary-stats" class="preview-stats-bar"></div>
+      </div>
+      <div class="modal-footer">
+        <button id="confirm-modal-cancel" type="button" class="btn btn-secondary">Back to Review</button>
+        <button id="confirm-modal-proceed" type="button" class="btn btn-teal">Confirm &amp; Save to MongoDB</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Single Row Modal -->
+  <div id="row-edit-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="row-edit-title">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h3 id="row-edit-title">Edit Extracted Record</h3>
+        <button id="row-edit-close" type="button" class="btn btn-ghost btn-icon" aria-label="Close">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <form id="row-edit-form">
+        <div class="modal-body">
+          <input id="re-idx" type="hidden">
+          <div class="edit-form-grid">
+            <div class="form-group"><label class="form-label" for="re-studentName">Student Name *</label><input id="re-studentName" class="form-control"></div>
+            <div class="form-group"><label class="form-label" for="re-registerNo">Register Number *</label><input id="re-registerNo" class="form-control"></div>
+            <div class="form-group"><label class="form-label" for="re-examName">Examination Name *</label><input id="re-examName" class="form-control"></div>
+            <div class="form-group"><label class="form-label" for="re-subjectName">Subject Name *</label><input id="re-subjectName" class="form-control"></div>
+            <div class="form-group"><label class="form-label" for="re-subjectCode">Subject Code *</label><input id="re-subjectCode" class="form-control"></div>
+            <div class="form-group"><label class="form-label" for="re-examDate">Examination Date *</label><input id="re-examDate" class="form-control" placeholder="YYYY-MM-DD or DD-MM-YYYY"></div>
+            <div class="form-group"><label class="form-label" for="re-session">Session (FN or AN)</label>
+              <select id="re-session" class="form-control">
+                <option value="">-- Not Specified --</option>
+                <option value="FN">FN</option>
+                <option value="AN">AN</option>
+              </select>
+            </div>
+            <div class="form-group"><label class="form-label" for="re-startTime">Start Time</label><input id="re-startTime" class="form-control" placeholder="e.g. 10:00 AM"></div>
+            <div class="form-group"><label class="form-label" for="re-endTime">End Time</label><input id="re-endTime" class="form-control" placeholder="e.g. 01:00 PM"></div>
+            <div class="form-group"><label class="form-label" for="re-hallNumber">Hall Number *</label><input id="re-hallNumber" class="form-control"></div>
+            <div class="form-group"><label class="form-label" for="re-floor">Floor</label><input id="re-floor" class="form-control"></div>
+            <div class="form-group"><label class="form-label" for="re-block">Block</label><input id="re-block" class="form-control"></div>
+            <div class="form-group"><label class="form-label" for="re-seatNumber">Seat Number *</label><input id="re-seatNumber" class="form-control"></div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button id="row-edit-cancel" type="button" class="btn btn-secondary">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save &amp; Validate</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script src="/js/api.js?v=3"></script>
+  <script src="/js/auth.js?v=3"></script>
+  <script src="/js/upload.js?v=4"></script>
+</body>
+</html>

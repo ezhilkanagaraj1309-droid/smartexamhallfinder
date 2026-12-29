@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>View Uploaded Records | Smart Exam Seat Finder</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/images/college-logo.svg">
+  <link rel="stylesheet" href="/css/common.css?v=3">
+  <link rel="stylesheet" href="/css/dashboard.css?v=3">
+</head>
+<body>
+  <div class="admin-layout">
+    <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+    <aside id="sidebar" class="sidebar" aria-label="Admin Navigation">
+      <div class="sidebar-brand">
+        <img src="/assets/images/college-logo.svg" alt="College Logo">
+        <div class="sidebar-brand-text">
+          <span class="sidebar-brand-title">SEAT FINDER</span>
+          <span class="sidebar-brand-sub">Admin Console</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <span class="nav-section-label">Admin Portal</span>
+        <a href="/admin/upload" class="nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+          UPLOAD STUDENT EXAMINATION DATA
+        </a>
+        <a href="/admin/records" class="nav-item active">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="16" y2="17"></line></svg>
+          VIEW UPLOADED RECORDS
+        </a>
+        <a href="/admin/history" class="nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+          HISTORY
+        </a>
+
+        <span class="nav-section-label">Public Portal</span>
+        <a href="/student" class="nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          STUDENT SEAT FINDER
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button id="logout-btn" type="button" class="nav-item nav-item-logout">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+          LOGOUT
+        </button>
+      </div>
+    </aside>
+
+    <div class="admin-main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="mobile-menu-btn" type="button" class="mobile-menu-btn" aria-label="Toggle Menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+          </button>
+          <h1 class="page-heading">VIEW UPLOADED RECORDS</h1>
+        </div>
+        <div class="topbar-right">
+          <div class="admin-profile-chip">
+            <div id="admin-avatar" class="admin-avatar">A</div>
+            <span id="admin-email-display" class="admin-email-text">Loading...</span>
+          </div>
+        </div>
+      </header>
+
+      <main class="admin-content">
+        <div id="batch-filter-banner" class="alert alert-info hidden" style="margin-bottom:1rem;justify-content:space-between;align-items:center;">
+          <span id="batch-filter-text"></span>
+          <a href="/admin/records" class="btn btn-secondary btn-sm">Clear Batch Filter</a>
+        </div>
+
+        <section class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Search &amp; Filter</h2>
+              <p class="panel-subtitle">Search student examination records stored in <code>smart_exam_seat_finder.exam_records</code>.</p>
+            </div>
+            <a href="/admin/upload" class="btn btn-teal btn-sm">+ Upload PDF</a>
+          </div>
+          <div class="panel-body">
+            <form id="records-filter-form" class="filter-bar">
+              <div class="form-group">
+                <label for="filter-student-name" class="form-label">Student Name</label>
+                <input id="filter-student-name" type="text" class="form-control" placeholder="Search by name">
+              </div>
+              <div class="form-group">
+                <label for="filter-register-no" class="form-label">Register Number</label>
+                <input id="filter-register-no" type="text" class="form-control" placeholder="e.g. 23IT001">
+              </div>
+              <div class="form-group">
+                <label for="filter-exam-name" class="form-label">Examination Name</label>
+                <select id="filter-exam-name" class="form-control">
+                  <option value="">All Examinations</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="filter-subject" class="form-label">Subject / Code</label>
+                <input id="filter-subject" type="text" class="form-control" placeholder="Subject name or code">
+              </div>
+              <div class="form-group">
+                <label for="filter-exam-date" class="form-label">Examination Date</label>
+                <input id="filter-exam-date" type="date" class="form-control">
+              </div>
+              <div class="form-group">
+                <label for="filter-hall" class="form-label">Hall Number</label>
+                <select id="filter-hall" class="form-control">
+                  <option value="">All Halls</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="filter-block" class="form-label">Block</label>
+                <select id="filter-block" class="form-control">
+                  <option value="">All Blocks</option>
+                </select>
+              </div>
+              <div class="action-group">
+                <button type="submit" class="btn btn-primary">Search</button>
+                <button id="reset-filters-btn" type="button" class="btn btn-secondary">Reset</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Stored Student Examination Records</h2>
+              <p id="records-total-label" class="panel-subtitle">Loading records...</p>
+            </div>
+            <button id="refresh-records-btn" type="button" class="btn btn-secondary btn-sm">Refresh</button>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table" style="min-width:1380px;">
+              <thead>
+                <tr>
+                  <th>Student Name</th>
+                  <th>Register No</th>
+                  <th>Examination Name</th>
+                  <th>Subject Name</th>
+                  <th>Subject Code</th>
+                  <th>Date</th>
+                  <th>Day</th>
+                  <th>Session</th>
+                  <th>Start Time</th>
+                  <th>End Time</th>
+                  <th>Hall No</th>
+                  <th>Floor</th>
+                  <th>Block</th>
+                  <th>Seat No</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="records-tbody">
+                <tr><td colspan="15" class="table-empty">Loading records...</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div id="records-pagination" class="pagination-bar"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- View Full Record Modal -->
+  <div id="view-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="view-modal-title">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h3 id="view-modal-title">Student Examination Record Details</h3>
+        <button id="view-modal-close" type="button" class="btn btn-ghost btn-icon" aria-label="Close">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="modal-body" id="view-modal-body"></div>
+      <div class="modal-footer">
+        <button id="view-modal-ok" type="button" class="btn btn-primary">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Record Modal -->
+  <div id="edit-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="edit-modal-title">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h3 id="edit-modal-title">Edit Examination Seating Record</h3>
+        <button id="edit-modal-close" type="button" class="btn btn-ghost btn-icon" aria-label="Close modal">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <form id="edit-record-form">
+        <div class="modal-body">
+          <div id="edit-modal-error" class="alert alert-error hidden" style="margin-bottom:1rem;"></div>
+          <input id="edit-id" type="hidden">
+          <div class="edit-form-grid">
+            <div class="form-group"><label for="edit-student-name" class="form-label">Student Name *</label><input id="edit-student-name" type="text" class="form-control" required></div>
+            <div class="form-group"><label for="edit-register-no" class="form-label">Register Number *</label><input id="edit-register-no" type="text" class="form-control" required></div>
+            <div class="form-group"><label for="edit-exam-name" class="form-label">Examination Name *</label><input id="edit-exam-name" type="text" class="form-control" required></div>
+            <div class="form-group"><label for="edit-subject-name" class="form-label">Subject Name *</label><input id="edit-subject-name" type="text" class="form-control" required></div>
+            <div class="form-group"><label for="edit-subject-code" class="form-label">Subject Code *</label><input id="edit-subject-code" type="text" class="form-control" required></div>
+            <div class="form-group"><label for="edit-exam-date" class="form-label">Examination Date *</label><input id="edit-exam-date" type="date" class="form-control" required></div>
+            <div class="form-group"><label for="edit-session" class="form-label">Session (FN or AN)</label>
+              <select id="edit-session" class="form-control">
+                <option value="">-- Not Specified --</option>
+                <option value="FN">FN</option>
+                <option value="AN">AN</option>
+              </select>
+            </div>
+            <div class="form-group"><label for="edit-start-time" class="form-label">Start Time</label><input id="edit-start-time" type="text" class="form-control" placeholder="e.g. 10:00 AM"></div>
+            <div class="form-group"><label for="edit-end-time" class="form-label">End Time</label><input id="edit-end-time" type="text" class="form-control" placeholder="e.g. 01:00 PM"></div>
+            <div class="form-group"><label for="edit-hall" class="form-label">Hall Number *</label><input id="edit-hall" type="text" class="form-control" required></div>
+            <div class="form-group"><label for="edit-floor" class="form-label">Floor</label><input id="edit-floor" type="text" class="form-control"></div>
+            <div class="form-group"><label for="edit-block" class="form-label">Block</label><input id="edit-block" type="text" class="form-control"></div>
+            <div class="form-group"><label for="edit-seat" class="form-label">Seat Number *</label><input id="edit-seat" type="text" class="form-control" required></div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button id="edit-cancel-btn" type="button" class="btn btn-secondary">Cancel</button>
+          <button id="edit-save-btn" type="submit" class="btn btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Permanent Delete Confirmation Modal -->
+  <div id="delete-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h3 id="delete-modal-title">Confirm Permanent Deletion</h3>
+        <button id="delete-modal-close" type="button" class="btn btn-ghost btn-icon" aria-label="Close modal">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p id="delete-modal-text" style="color:var(--text-secondary);"></p>
+      </div>
+      <div class="modal-footer">
+        <button id="delete-cancel-btn" type="button" class="btn btn-secondary">Cancel</button>
+        <button id="delete-confirm-btn" type="button" class="btn btn-danger">Permanently Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script src="/js/api.js?v=3"></script>
+  <script src="/js/auth.js?v=3"></script>
+  <script src="/js/records.js?v=3"></script>
+</body>
+</html>

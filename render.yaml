@@ -1,0 +1,38 @@
+services:
+  - type: web
+    name: smart-exam-seat-finder
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/public/config
+    envVars:
+      - key: MONGODB_URI
+        sync: false
+      - key: MONGODB_DATABASE
+        value: smart_exam_seat_finder
+      - key: ADMIN_EMAIL
+        value: admin@college.in
+      - key: ADMIN_INITIAL_PASSWORD
+        sync: false
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: SESSION_TIMEOUT
+        value: 30m
+      - key: MAX_UPLOAD_SIZE
+        value: 50MB
+      - key: MAX_REQUEST_SIZE
+        value: 60MB
+      - key: UPLOAD_STORAGE_DIR
+        value: /app/data/uploads
+      - key: UPLOAD_PDF_ONLY
+        value: "true"
+      - key: OCR_LANGUAGE
+        value: eng
+      - key: OCR_MIN_CONFIDENCE
+        value: "60"
+      - key: TESSDATA_PREFIX
+        value: /usr/share/tesseract-ocr/5/tessdata
+      - key: RATE_LIMIT_STUDENT_PER_MINUTE
+        value: "60"
+      - key: RATE_LIMIT_LOGIN_PER_MINUTE
+        value: "10"
